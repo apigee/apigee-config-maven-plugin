@@ -1280,7 +1280,6 @@ public class RestUtil {
     			logger.error("Service Account file or bearer token is missing");
 				throw new IOException("Service Account file or bearer token is missing");
     		}
-            logger.debug("**Access Token** "+ accessToken);
     		headers.setAuthorization("Bearer " + accessToken);
     	}catch (Exception e) {
             logger.error(e.getMessage());

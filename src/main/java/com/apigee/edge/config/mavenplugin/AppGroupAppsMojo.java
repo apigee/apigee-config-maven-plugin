@@ -210,7 +210,6 @@ public class AppGroupAppsMojo extends GatewayAbstractMojo
                 return;
 			}
 
-            logger.debug(appGroupApps.toString());
 			doUpdate(appGroupApps);				
 			
 		} catch (MojoFailureException e) {
@@ -233,8 +232,8 @@ public class AppGroupAppsMojo extends GatewayAbstractMojo
                                          app);
         try {
 
-            logger.debug("Response " + response.getContentType() + "\n" +
-                                        response.parseAsString());
+            response.parseAsString();
+            logger.debug("Response " + response.getStatusCode() + " " + response.getContentType());
             if (response.isSuccessStatusCode())
             	logger.info("Create Success.");
 
@@ -258,8 +257,8 @@ public class AppGroupAppsMojo extends GatewayAbstractMojo
                                         removeApiProductFromApp(profile, appGroupApp));
         try {
             
-            logger.debug("Response " + response.getContentType() + "\n" +
-                                        response.parseAsString());
+            response.parseAsString();
+            logger.debug("Response " + response.getStatusCode() + " " + response.getContentType());
             if (response.isSuccessStatusCode())
             	logger.info("Update Success.");
 
@@ -281,8 +280,8 @@ public class AppGroupAppsMojo extends GatewayAbstractMojo
                                         appGroupAppName);
         try {
             
-            logger.debug("Response " + response.getContentType() + "\n" +
-                                        response.parseAsString());
+            response.parseAsString();
+            logger.debug("Response " + response.getStatusCode() + " " + response.getContentType());
             if (response.isSuccessStatusCode())
                 logger.info("Delete Success.");
 
@@ -306,7 +305,6 @@ public class AppGroupAppsMojo extends GatewayAbstractMojo
             logger.debug("output " + response.getContentType());
             // response can be read only once
             String payload = response.parseAsString();
-            logger.debug(payload);
             JSONParser parser = new JSONParser();       
             JSONObject obj     = (JSONObject)parser.parse(payload);
             JSONArray appsArray    = (JSONArray)obj.get("appGroupApps");

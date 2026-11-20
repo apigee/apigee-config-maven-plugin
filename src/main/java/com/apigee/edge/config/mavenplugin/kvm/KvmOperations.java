@@ -81,8 +81,8 @@ public abstract class KvmOperations {
 
             try {
 
-                logger.debug("Response " + response.getContentType() + "\n" +
-                        response.parseAsString());
+                response.parseAsString();
+                logger.debug("Response " + response.getStatusCode() + " " + response.getContentType());
 
                 if (response.isSuccessStatusCode())
                     logger.info("KVM Entry Update Success: " + entryName);
@@ -141,8 +141,8 @@ public abstract class KvmOperations {
                 return false;
             }
 
-            logger.debug("Response " + response.getContentType() + "\n" +
-                    response.parseAsString());
+            response.parseAsString();
+            logger.debug("Response " + response.getStatusCode() + " " + response.getContentType());
 
             if (response.isSuccessStatusCode()) {
                 return true;
@@ -169,8 +169,6 @@ public abstract class KvmOperations {
                 return false;
             }
             String responseValue = parseValuefromKVM(response.parseAsString());
-            logger.debug("responseValue: "+ responseValue);
-            logger.debug("kvmEntryValue: "+ kvmEntryValue);
             if (responseValue.equals(kvmEntryValue)) {
                 return true;
             }

@@ -17,7 +17,9 @@ package com.apigee.edge.config.utils;
 
 import java.io.ByteArrayOutputStream;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import com.google.api.client.http.HttpHeaders;
 import com.google.api.client.http.HttpMethods;
@@ -27,13 +29,30 @@ import com.google.api.client.http.HttpResponse;
 
 public class PrintUtil {
 
+    // App key URLs carry the consumer key in the path, e.g. .../apps/{app}/keys/{consumerKey}.
+    // The key is not URL-encoded by callers, so mask everything after "/keys/".
+    private static final Pattern KEY_IN_PATH =
+            Pattern.compile("(/keys/)(?!create(?:[?#]|$)).+", Pattern.CASE_INSENSITIVE);
+
+    // Endpoints whose request bodies can carry secrets (KVMs, keystore aliases, app credentials/keys).
+    private static final Pattern SENSITIVE_PATH =
+            Pattern.compile("/(keyvaluemaps|aliases|apps|keys)(/|[?#]|$)", Pattern.CASE_INSENSITIVE);
+
+    static String maskUrl(String url) {
+        return KEY_IN_PATH.matcher(url).replaceAll("$1[Not shown in log]");
+    }
+
+    static boolean isSensitiveUrl(String url) {
+        return url != null && SENSITIVE_PATH.matcher(url).find();
+    }
+
     public static String formatRequest(HttpRequest request) {
 
         String prettyRequest = "\n\n\nRequest prepared for the server \n **************************\n";
 
         // Print all headers except auth
 
-        prettyRequest = prettyRequest + request.getRequestMethod() + "  " + request.getUrl();
+        prettyRequest = prettyRequest + request.getRequestMethod() + "  " + maskUrl(String.valueOf(request.getUrl()));
 
         HttpHeaders headers = request.getHeaders();
 
@@ -60,33 +79,31 @@ public class PrintUtil {
         }
 
         try {
-        if (request.getRequestMethod().compareTo(HttpMethods.POST) == 0  ){
+            if (HttpMethods.POST.equals(request.getRequestMethod())) {
+                if (request.getContent() != null && request.getContent().getType() != null) {
+                    String contentType = request.getContent().getType();
+                    String contentTypeLower = contentType.toLowerCase(Locale.ROOT);
+                    String url = String.valueOf(request.getUrl());
 
-            if (request.getContent()!=null && request.getContent().getType() !=null)
-            {
-                prettyRequest = prettyRequest + "\n" + "content-type" + ": " + request.getContent().getType();
+                    prettyRequest = prettyRequest + "\n" + "content-type" + ": " + contentType;
 
-                //https://github.com/apigee/apigee-config-maven-plugin/issues/63 Not print KVM Request as it could have sensitive data
-                if (request.getUrl().toString().contains("/keyvaluemaps")) {
-                    prettyRequest = prettyRequest + "\n [Request body may contain sensitive data, not shown] \n";
-                }
-                else if (!request.getContent().getType().contains("octet"))
-                {
-	                ByteArrayOutputStream out = new ByteArrayOutputStream();
-	                request.getContent().writeTo(out);
-	                prettyRequest = prettyRequest + "\n [Request body]\n" + out.toString();
-                } 
-                else {
-                    prettyRequest = prettyRequest + "\n [Request body contains data, not shown] \n";
+                    // Do not log request bodies for sensitive endpoints (KVMs, keystore aliases, apps, keys) or multipart payloads
+                    if (isSensitiveUrl(url) || contentTypeLower.contains("multipart")) {
+                        prettyRequest = prettyRequest + "\n [Request body may contain sensitive data, not shown] \n";
+                    } else if (!contentTypeLower.contains("octet")) {
+                        ByteArrayOutputStream out = new ByteArrayOutputStream();
+                        request.getContent().writeTo(out);
+                        prettyRequest = prettyRequest + "\n [Request body]\n" + out.toString();
+                    } else {
+                        prettyRequest = prettyRequest + "\n [Request body contains data, not shown] \n";
+                    }
                 }
             }
-
-        }
-        }catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
 
-        return  prettyRequest;
+        return prettyRequest;
     }
 
 

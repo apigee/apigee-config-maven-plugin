@@ -214,7 +214,6 @@ public class AppMojo extends GatewayAbstractMojo
                 return;
 			}
 
-            logger.debug(apps.toString());
 			doUpdate(apps);				
 			
 		} catch (MojoFailureException e) {
@@ -237,8 +236,8 @@ public class AppMojo extends GatewayAbstractMojo
                                          app);
         try {
 
-            logger.debug("Response " + response.getContentType() + "\n" +
-                                        response.parseAsString());
+            response.parseAsString();
+            logger.debug("Response " + response.getStatusCode() + " " + response.getContentType());
             if (response.isSuccessStatusCode())
             	logger.info("Create Success.");
 
@@ -262,8 +261,8 @@ public class AppMojo extends GatewayAbstractMojo
                                         removeApiProductFromApp(profile, app));
         try {
             
-            logger.debug("Response " + response.getContentType() + "\n" +
-                                        response.parseAsString());
+            response.parseAsString();
+            logger.debug("Response " + response.getStatusCode() + " " + response.getContentType());
             if (response.isSuccessStatusCode())
             	logger.info("Update Success.");
 
@@ -285,8 +284,8 @@ public class AppMojo extends GatewayAbstractMojo
                                         appName);
         try {
             
-            logger.debug("Response " + response.getContentType() + "\n" +
-                                        response.parseAsString());
+            response.parseAsString();
+            logger.debug("Response " + response.getStatusCode() + " " + response.getContentType());
             if (response.isSuccessStatusCode())
                 logger.info("Delete Success.");
 
@@ -310,7 +309,6 @@ public class AppMojo extends GatewayAbstractMojo
             logger.debug("output " + response.getContentType());
             // response can be read only once
             String payload = response.parseAsString();
-            logger.debug(payload);
             JSONParser parser = new JSONParser();       
             JSONObject obj     = (JSONObject)parser.parse(payload);
             JSONArray appsArray    = (JSONArray)obj.get("app");
