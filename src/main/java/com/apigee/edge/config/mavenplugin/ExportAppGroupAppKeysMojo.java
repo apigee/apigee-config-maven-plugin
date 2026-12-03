@@ -154,7 +154,6 @@ public class ExportAppGroupAppKeysMojo extends GatewayAbstractMojo
 		try {
 			Gson gson = new GsonBuilder().setPrettyPrinting().create();
 			String payload = gson.toJson(apps);
-			logger.debug("export payload: "+payload);
 			fw = new FileWriter(exportFilePath+ File.separator+"appGroupAppKeys.json");
 			bw = new BufferedWriter(fw);
 			bw.write(payload);
@@ -199,7 +198,6 @@ public class ExportAppGroupAppKeysMojo extends GatewayAbstractMojo
                 return;
 			}
 
-            logger.debug("AppGroupApps:" +apps.toString());
             doExport(apps);				
 			
 		} catch (MojoFailureException e) {

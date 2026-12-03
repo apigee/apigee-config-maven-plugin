@@ -288,8 +288,8 @@ public class AliasMojo extends GatewayAbstractMojo
     	}
         try {
 
-            logger.info("Response " + response.getContentType() + "\n" +
-                    response.parseAsString());
+            response.parseAsString();
+            logger.info("Response " + response.getStatusCode() + " " + response.getContentType());
             if (response.isSuccessStatusCode())
                 logger.info("Create Success.");
 
@@ -347,8 +347,8 @@ public class AliasMojo extends GatewayAbstractMojo
     	}
         try {
 
-            logger.info("Response " + response.getContentType() + "\n" +
-                    response.parseAsString());
+            response.parseAsString();
+            logger.info("Response " + response.getStatusCode() + " " + response.getContentType());
             if (response.isSuccessStatusCode())
                 logger.info("Update Success.");
 
@@ -368,8 +368,8 @@ public class AliasMojo extends GatewayAbstractMojo
         HttpResponse response = restUtil.deleteEnvConfig(profile, "keystores/"+URLEncoder.encode(alias.keystorename, "UTF-8")+"/aliases", alias.alias);
         try {
             
-            logger.info("Response " + response.getContentType() + "\n" +
-                                        response.parseAsString());
+            response.parseAsString();
+            logger.info("Response " + response.getStatusCode() + " " + response.getContentType());
             if (response.isSuccessStatusCode())
                 logger.info("Delete Success.");
 

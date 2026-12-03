@@ -209,7 +209,6 @@ public class ImportAppGroupAppKeysMojo extends GatewayAbstractMojo
                 return;
 			}
 
-            logger.debug(apps.toString());
 			doImport(apps);				
 			
 		} catch (MojoFailureException e) {
@@ -232,8 +231,8 @@ public class ImportAppGroupAppKeysMojo extends GatewayAbstractMojo
                  creds);
 		try {
 		
-			logger.info("Response " + response.getContentType() + "\n" +
-			                 response.parseAsString());
+			response.parseAsString();
+			logger.info("Response " + response.getStatusCode() + " " + response.getContentType());
 			if (response.isSuccessStatusCode())
 				logger.info("Import Consumer Key/Secret Success.");
 		
@@ -256,8 +255,8 @@ public class ImportAppGroupAppKeysMojo extends GatewayAbstractMojo
                  apiProducts);
 		try {
 		
-			logger.info("Response " + response.getContentType() + "\n" +
-			                 response.parseAsString());
+			response.parseAsString();
+			logger.info("Response " + response.getStatusCode() + " " + response.getContentType());
 			if (response.isSuccessStatusCode())
 				logger.info("Association of API Products to Consumer Key Success.");
 		
@@ -281,7 +280,6 @@ public class ImportAppGroupAppKeysMojo extends GatewayAbstractMojo
             logger.debug("output " + response.getContentType());
             // response can be read only once
             String payload = response.parseAsString();
-            logger.debug(payload);
             JSONParser parser = new JSONParser();       
             JSONObject obj     = (JSONObject)parser.parse(payload);
             JSONArray appsArray    = (JSONArray)obj.get("appGroups");
